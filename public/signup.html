@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up | The AI Knowledge Dependency Gap</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+</head>
+<body class="split">
+  <section class="art" aria-hidden="true">
+    <div class="art-text">
+      <h2>AI doesn't know your local shop. It looks it up.</h2>
+      <p>Log in to see how AI tools find small businesses in Indian towns.</p>
+    </div>
+  </section>
+  
+  <main class="card">
+    <a class="auth-brand" href="/"><img src="/images/logo.svg" alt="" width="36" height="36"><span>AI Dependency Gap</span></a>
+    <h1>Create your account</h1>
+    <p class="sub">It takes less than a minute.</p>
+
+    <form id="signupForm" novalidate>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" autocomplete="name" placeholder="Your name">
+        <div class="error" id="nameError"></div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+        <div class="error" id="emailError"></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="new-password" placeholder="At least 8 characters">
+        <div class="error" id="passwordError"></div>
+      </div>
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" autocomplete="new-password" placeholder="Type it again">
+        <div class="error" id="confirmError"></div>
+      </div>
+
+      <button class="btn" type="submit" id="submitBtn">Create account</button>
+      <div class="msg" id="message" role="alert"></div>
+    </form>
+
+    <p class="foot">Already have an account? <a href="login.html">Log in</a></p>
+  </main>
+
+ <script>
+  // If already logged in, go to the home page instead of showing this form
+  fetch('/api/me').then(r => { if (r.ok) window.location.replace('/'); }).catch(() => {});
+  const form = document.getElementById('signupForm');
+  const message = document.getElementById('message');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function setError(id, text) {
+    document.getElementById(id + 'Error').textContent = text;
+    document.getElementById(id).classList.toggle('invalid', Boolean(text));
+    return !text;
+  }
+  function show(text, type) {
+    message.textContent = text;
+    message.className = 'msg show ' + type;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    message.className = 'msg';
+
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const pw = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm').value;
+
+    const results = [
+      setError('name', name.length < 2 ? 'Enter your name.' : ''),
+      setError('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.'),
+      setError('password', pw.length < 8 ? 'Password must be at least 8 characters.' : ''),
+      setError('confirm', confirm !== pw ? 'Passwords do not match.' : '')
+    ];
+    if (results.includes(false)) return;
+
+    submitBtn.disabled = true;
+    try {
+      const res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password: pw })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.field) setError(data.field, data.error); else show(data.error, 'bad');
+        submitBtn.disabled = false;
+        return;
+      }
+      show('Account created. Taking you to the login page...', 'good');
+      setTimeout(() => { window.location.href = '/login.html'; }, 1200);
+    } catch {
+      show('Could not reach the server. Is it running?', 'bad');
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

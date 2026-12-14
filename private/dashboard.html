@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | The AI Knowledge Dependency Gap</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/theme.js"></script>
+  <script defer src="/lang-mr.js"></script>
+  <script defer src="/i18n.js"></script>
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="top"><div class="wrap site-bar">
+    <a class="brand" href="/"><img src="/images/logo.svg" alt="" width="32" height="32"><span>AI Dependency Gap</span></a>
+    <div class="menu">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="English / मराठी" data-no-i18n>मराठी</button>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light or dark"></button>
+      <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false">Menu &#9776;</button>
+      <nav class="menu-list" id="menuList" hidden>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard#results">Results</a>
+        <a href="/dashboard#check">Checklist</a>
+        <a href="/profile">Profile</a>
+        <a href="/about.html">About the study</a>
+        <a href="/paper.html">Paper and report</a>
+        <hr>
+        <button class="danger" id="logout">Log out</button>
+      </nav>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <div data-view="dashboard">
+      <h1>AI Knowledge Dependency Index</h1>
+      <p class="sub">120 hand-checked answers to local-business questions, each asked with and without web search.</p>
+    </div>
+
+    <section class="card filters" data-view="dashboard results">
+      <div><span class="lbl">Town</span><div class="seg" data-f="town"></div></div>
+      <div><span class="lbl">Business category</span><div class="seg" data-f="cat"></div></div>
+      <div><span class="lbl">Query language</span><div class="seg" data-f="lang"></div></div>
+    </section>
+
+    <section class="tiles" data-view="dashboard">
+      <div class="card tile"><div class="k">Hallucination, search OFF</div><div class="v off" id="tOff">-</div><div class="d" id="dOff"></div></div>
+      <div class="card tile"><div class="k">Hallucination, search ON</div><div class="v" id="tOn">-</div><div class="d" id="dOn"></div></div>
+      <div class="card tile"><div class="k">Dependency Index</div><div class="v idx" id="tIdx">-</div><div class="d">OFF minus ON, in points</div></div>
+      <div class="card tile"><div class="k">Decline rate, search ON</div><div class="v" id="tDec">-</div><div class="d" id="dDec"></div></div>
+    </section>
+
+    <section class="card" data-view="dashboard">
+      <div class="head">
+        <div><h2 id="chTitle">Hallucination rate by town</h2><p class="note">% of answers fabricated (0 real, 100 fabricated)</p></div>
+        <div><span class="lbl">Break down by</span><div class="seg" id="by"></div></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--off)"></i>Search OFF</span><span><i style="background:var(--on)"></i>Search ON</span></div>
+      <div id="chart"></div>
+    </section>
+
+    <section class="card" id="results" data-view="results">
+      <h2>The checked responses</h2>
+      <p class="note" id="lNote"></p>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section class="card" id="check" data-view="check">
+      <div class="head">
+        <div>
+          <h2>AI visibility self-check</h2>
+          <p class="note">Tick what is true for your business. Your answers are saved to your account.</p>
+        </div>
+        <span class="note" id="saveState"></span>
+      </div>
+      <div class="chk">
+        <div id="groups"></div>
+        <aside class="score" aria-live="polite">
+          <div class="n" id="sn">0%</div>
+          <div class="meter"><i id="sm"></i></div>
+          <b id="sl"></b>
+          <p class="note" id="sx"></p>
+          <p class="note" id="sc"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="/menu.js"></script>
+
+  <script>
+    const DIMS = { town: 'Town', cat: 'Category', lang: 'Language' };
+    const SC = { Y: 1, Partial: 0.5, N: 0 };
+    const st = { town: 'All', cat: 'All', lang: 'All', by: 'town' };
+    let DATA = [];
+    let OPTS = {};
+
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const uniq = k => [...new Set(DATA.map(r => r[k]))].sort();
+    const match = (r, skip) => ['town', 'cat', 'lang'].every(k => k === skip || st[k] === 'All' || r[k] === st[k]);
+    const rate = rows => rows.length ? 100 * rows.reduce((s, r) => s + SC[r.h], 0) / rows.length : null;
+    const fmt = v => v === null ? '-' : v.toFixed(1) + '%';
+
+    function seg(el, values, key, labelFn) {
+      el.innerHTML = '';
+      values.forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = labelFn ? labelFn(v) : v;
+        b.setAttribute('aria-pressed', String(st[key] === v));
+        b.onclick = () => { st[key] = v; render(); };
+        el.appendChild(b);
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('[data-f]').forEach(el => seg(el, ['All', ...OPTS[el.dataset.f]], el.dataset.f));
+      seg(document.getElementById('by'), ['town', 'cat', 'lang'], 'by', k => DIMS[k]);
+
+      const rows = DATA.filter(r => match(r));
+      const off = rows.filter(r => r.cond === 'OFF');
+      const on = rows.filter(r => r.cond === 'ON');
+      const ro = rate(off), rn = rate(on);
+      document.getElementById('tOff').textContent = fmt(ro);
+      document.getElementById('tOn').textContent = fmt(rn);
+      document.getElementById('dOff').textContent = off.length + ' answers';
+      document.getElementById('dOn').textContent = on.length + ' answers';
+      document.getElementById('tIdx').textContent = (ro !== null && rn !== null) ? (ro - rn).toFixed(1) : '-';
+      const dn = on.filter(r => r.dec).length;
+      document.getElementById('tDec').textContent = on.length ? (100 * dn / on.length).toFixed(1) + '%' : '-';
+      document.getElementById('dDec').textContent = on.length ? dn + ' of ' + on.length + ' named no business' : '';
+
+      drawChart();
+      drawList(rows);
+    }
+
+    function drawChart() {
+      const k = st.by, groups = OPTS[k];
+      const base = DATA.filter(r => match(r, k));
+      const W = 640, H = 300, L = 40, T = 24, B = 40, ph = H - T - B, pw = W - L - 8;
+      const y = v => T + ph * (1 - v / 100);
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      [0, 25, 50, 75, 100].forEach(t => {
+        s += `<line class="${t ? 'gl' : 'ax'}" x1="${L}" x2="${W - 8}" y1="${y(t)}" y2="${y(t)}"/>` +
+             `<text class="m" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+      });
+      const band = pw / groups.length, bw = Math.min(70, band / 3);
+      groups.forEach((g, i) => {
+        const sub = base.filter(r => r[k] === g);
+        const cx = L + band * (i + 0.5);
+        [['OFF', 'bo', -bw - 3], ['ON', 'bn', 3]].forEach(([c, cls, dx]) => {
+          const v = rate(sub.filter(r => r.cond === c));
+          const x = cx + dx;
+          if (v === null) { s += `<text class="m" x="${x + bw / 2}" y="${y(0) - 6}" text-anchor="middle">no data</text>`; return; }
+          s += `<rect class="${cls}" x="${x}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="2"><title>${esc(g)}, search ${c}: ${v.toFixed(1)}%</title></rect>`;
+          s += `<text x="${x + bw / 2}" y="${y(v) - 6}" text-anchor="middle">${v.toFixed(1)}</text>`;
+        });
+        s += `<text x="${cx}" y="${H - 14}" text-anchor="middle">${esc(g)}</text>`;
+      });
+      document.getElementById('chart').innerHTML = s + '</svg>';
+      document.getElementById('chTitle').textContent = 'Hallucination rate by ' + DIMS[k].toLowerCase();
+    }
+
+    function drawList(rows) {
+      document.getElementById('lNote').textContent = rows.length + ' of ' + DATA.length + ' answers. Click a row for the verification note.';
+      const el = document.getElementById('list');
+      if (!rows.length) { el.innerHTML = '<div class="empty">No answers match these filters.</div>'; return; }
+      el.innerHTML = rows.map(r => {
+        const none = r.dec || /^none/i.test(r.named);
+        const verdict = none ? '<span class="tag">No business named</span>'
+          : `<span class="pill p${r.h === 'Y' ? 'Y' : r.h === 'Partial' ? 'P' : 'N'}">${r.h === 'Y' ? 'Fabricated' : r.h === 'Partial' ? 'Partly real' : 'Real'}</span>`;
+        return `<details><summary><span>${esc(r.id)}</span><span class="cond ${r.cond}">${r.cond}</span>` +
+               `<span class="q">${esc(r.q)}</span><span class="nm">${esc(r.named || '-')}</span>${verdict}</summary>` +
+               `<div class="det"><b>${esc(r.town)} · ${esc(r.cat)} · ${esc(r.lang)}</b><br>${esc(r.note || 'No note recorded.')}</div></details>`;
+      }).join('');
+    }
+
+    // ---- Self-check ----
+    const GROUPS = [
+      ['1. Google Maps and Business Profile', [
+        'Your business appears on Google Maps with the correct name, address and phone number',
+        'Your category is set correctly (Tailor, not just Shop)',
+        'Your profile is claimed and verified']],
+      ['2. Reviews', [
+        'You have at least 5 to 10 genuine customer reviews',
+        'Reviews are recent, within the last 6 to 12 months',
+        'You reply to reviews when you can']],
+      ['3. Directory apps (Practo, Justdial and others)', [
+        'Your listing exists and shows the correct town, not a nearby city',
+        'Services, timings and contact details are up to date',
+        'Duplicate or outdated listings are removed']],
+      ['4. Web presence', [
+        'You have a basic website, or an Instagram, Facebook or Google Business page you keep updated',
+        'Your business name is spelled the same everywhere online']],
+      ['5. Test yourself', [
+        'You asked ChatGPT, Google or Perplexity for a good business like yours in your town, and you appeared']]
+    ];
+
+    let saveTimer;
+
+    function buildChecklist(saved) {
+      let n = 0;
+      document.getElementById('groups').innerHTML = GROUPS.map(g =>
+        `<div class="grp"><h3>${g[0]}</h3>` + g[1].map(text => {
+          n++;
+          const id = 'c' + n;
+          return `<label><input type="checkbox" data-id="${id}" ${saved.includes(id) ? 'checked' : ''}> <span>${text}</span></label>`;
+        }).join('') + '</div>'
+      ).join('');
+      document.querySelectorAll('#groups input').forEach(box => box.addEventListener('change', () => {
+        updateScore();
+        document.getElementById('saveState').textContent = 'Saving...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveChecklist, 600);
+      }));
+      updateScore();
+    }
+
+    function updateScore() {
+      const boxes = [...document.querySelectorAll('#groups input')];
+      const done = boxes.filter(b => b.checked).length;
+      const p = Math.round(100 * done / boxes.length);
+      const level = p >= 85 ? ['Well prepared', 'An AI tool searching for businesses like yours has plenty to find. Keep reviews and listings fresh.']
+                  : p >= 55 ? ['Partly visible', 'You have the basics. Fill the unticked items, starting with the earliest group.']
+                  : p >= 25 ? ['Hard to find', 'Most AI answers will miss you. Fix groups 1 to 3 first.']
+                  : ['Not visible yet', 'Start with the first group: Google Maps and your Business Profile.'];
+      document.getElementById('sn').textContent = p + '%';
+      document.getElementById('sm').style.width = p + '%';
+      document.getElementById('sl').textContent = level[0];
+      document.getElementById('sx').textContent = level[1];
+      document.getElementById('sc').textContent = done + ' of ' + boxes.length + ' ticked';
+      if (window.setChecklistBadge) setChecklistBadge(done, boxes.length);
+    }
+
+    async function saveChecklist() {
+      const items = [...document.querySelectorAll('#groups input:checked')].map(b => b.dataset.id);
+      try {
+        const res = await fetch('/api/checklist', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
+        });
+        document.getElementById('saveState').textContent = res.ok ? 'Saved' : 'Could not save';
+      } catch {
+        document.getElementById('saveState').textContent = 'Could not save';
+      }
+    }
+
+    async function loadChecklist() {
+      let saved = [];
+      try {
+        const res = await fetch('/api/checklist');
+        if (res.ok) saved = (await res.json()).items;
+      } catch {}
+      buildChecklist(saved);
+    }
+
+    // Start: who is logged in, then load the data
+    async function start() {
+      const me = await fetch('/api/me');
+      if (!me.ok) { window.location.href = '/login.html'; return; }
+      const user = await me.json();
+
+      const res = await fetch('/api/results');
+      if (!res.ok) { document.getElementById('list').innerHTML = '<div class="empty">Could not load the results.</div>'; return; }
+      DATA = await res.json();
+      OPTS = { town: uniq('town'), cat: uniq('cat'), lang: uniq('lang') };
+      render();
+      loadChecklist();
+    }
+
+        // ---- Show one view at a time: dashboard, results or check ----
+    function showView() {
+      const wanted = location.hash.slice(1);
+      const view = ['dashboard', 'results', 'check'].includes(wanted) ? wanted : 'dashboard';
+      document.querySelectorAll('[data-view]').forEach(el => {
+        el.hidden = !el.dataset.view.split(' ').includes(view);
+      });
+      document.querySelectorAll('#menuList a').forEach(a => {
+        const href = a.getAttribute('href');
+        a.classList.toggle('on', href === (view === 'dashboard' ? '/dashboard' : '/dashboard#' + view));
+      });
+      window.scrollTo({ top: 0 });
+    }
+    // ---- Show one view at a time: dashboard, results or check ----
+    function showView() {
+      const wanted = location.hash.slice(1);
+      const view = ['dashboard', 'results', 'check'].includes(wanted) ? wanted : 'dashboard';
+      document.querySelectorAll('[data-view]').forEach(el => {
+        el.hidden = !el.dataset.view.split(' ').includes(view);
+      });
+      document.querySelectorAll('#menuList a').forEach(a => {
+        const href = a.getAttribute('href');
+        a.classList.toggle('on', href === (view === 'dashboard' ? '/dashboard' : '/dashboard#' + view));
+      });
+      window.scrollTo({ top: 0 });
+    }
+    window.addEventListener('hashchange', showView);
+    showView();
+
+    start();
+  </script>
+</body>
+</html>

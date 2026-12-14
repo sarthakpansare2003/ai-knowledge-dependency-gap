@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper and report | The AI Knowledge Dependency Gap</title>
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/theme.js"></script>
+  <script defer src="/lang-mr.js"></script>
+  <script defer src="/i18n.js"></script>
+</head>
+<body>
+<nav><div class="w">
+    <a class="brand" href="/"><img src="/images/logo.svg" alt="" width="36" height="36"><span>AI Dependency Gap</span></a>
+    <div class="nav-right">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light or dark"></button>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="English / मराठी" data-no-i18n>मराठी</button>
+      <div class="actions"><a class="btn ghost" href="/">Back to home</a></div>
+    </div>
+</div></nav>
+
+  <main class="w">
+    <section class="paper-head">
+      <p class="k">The full study</p>
+      <h1>Paper and report</h1>
+      <p class="sub">Read both documents here, or download them as PDF files.</p>
+    </section>
+
+    <div class="grid2">
+      <div class="card doc-card" data-doc="paper">
+        <h3>Research paper</h3>
+        <p>The academic write-up of the study: the method, the results and the conclusions.</p>
+        <div class="btns">
+          <button class="btn primary" type="button" data-read="paper">Read here</button>
+          <a class="btn ghost" href="/files/research-paper.pdf" download>Download PDF</a>
+        </div>
+      </div>
+      <div class="card doc-card" data-doc="report">
+        <h3>Project report</h3>
+        <p>The full project report, with the charts, tables, references and the AI visibility checklist.</p>
+        <div class="btns">
+          <button class="btn primary" type="button" data-read="report">Read here</button>
+          <a class="btn ghost" href="/files/project-report.pdf" download>Download PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <iframe class="paper-frame" id="viewer" title="Document viewer"></iframe>
+    <p class="paper-note">If the document does not show above (some phones only show the first page), use the Download PDF button.</p>
+  </main>
+
+  <footer><div class="w">
+    <span>A student research project, 2026. The AI Knowledge Dependency Gap.</span>
+    <a href="/">Home</a>
+  </div></footer>
+
+  <script>
+    const DOCS = { paper: '/files/research-paper.pdf', report: '/files/project-report.pdf' };
+    const viewer = document.getElementById('viewer');
+
+    function show(key) {
+      viewer.src = DOCS[key] + '#view=FitH';
+      document.querySelectorAll('.doc-card').forEach(c => c.classList.toggle('on', c.dataset.doc === key));
+      history.replaceState(null, '', '#' + key);
+    }
+
+    document.querySelectorAll('[data-read]').forEach(b => b.addEventListener('click', () => show(b.dataset.read)));
+    show(location.hash === '#report' ? 'report' : 'paper');
+  </script>
+</body>
+</html>

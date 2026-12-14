@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The AI Knowledge Dependency Gap</title>
+  <meta name="description" content="Measuring what AI really knows about small-town India.">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/theme.js"></script>
+  <script defer src="/lang-mr.js"></script>
+  <script defer src="/i18n.js"></script>
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <nav><div class="w">
+    <a class="brand" href="/"><img src="/images/logo.svg" alt="" width="36" height="36"><span>AI Dependency Gap</span></a>
+    <div class="nav-links">
+      <a href="/#finding">Findings</a>
+      <a href="/#example">Example</a>
+      <a href="/#who">Who it helps</a>
+      <a href="/about.html">About the study</a>
+      <a href="/paper.html">Paper and report</a>
+      <button class="cite-btn" id="citeBtn" type="button">Cite this</button>
+    </div>
+
+    <div class="nav-right">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light or dark"></button>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="English / मराठी" data-no-i18n>मराठी</button>
+      <div class="actions" id="authLinks">
+        <a class="btn ghost" href="/login.html">Log in</a>
+        <a class="btn primary" href="/signup.html">Sign up</a>
+      </div>
+    </div>
+  </div></nav>
+
+  <header class="hero"><div class="w">
+    <div>
+      <p class="eyebrow">The AI Knowledge Dependency Gap</p>
+      <h1>AI doesn't know your local shop. It looks it up.</h1>
+      <p class="lead">We asked an AI 60 questions about dentists, tailors and restaurants in a small town and a metro area, with and without web search. Without search, most answers were made up.</p>
+      <div class="btns">
+        <a class="btn primary" href="/signup.html" data-in-href="/dashboard#check" data-in-text="Open the self-check">Try the self-check</a>
+        <a class="btn ghost" href="#method">How we tested</a>
+      </div>
+    </div>
+    <div class="bars" aria-label="Share of answers fabricated: 82.5 percent without search, 5.0 percent with search">
+      <div><div class="lab"><span>Without web search</span><span>answers fabricated</span></div><div class="track"><div class="fill f1">82.5%</div></div></div>
+      <div><div class="lab"><span>With web search</span><span>answers fabricated</span></div><div class="track"><div class="fill f2">5.0%</div></div></div>
+      <small>120 answers checked by hand. Gemini 3.1 Flash-Lite, October 2026.</small>
+    </div>
+  </div></header>
+
+  <main class="w">
+    <section class="block" id="finding">
+      <p class="k">The finding</p>
+      <h2>The AI depends on live search</h2>
+      <p class="sub">The gap between the two numbers, 77.5 points, is the AI Knowledge Dependency Index.</p>
+      <div class="grid3">
+        <div class="card stat"><div class="n red">82.5%</div><p>of answers were made up when the AI could not search.</p></div>
+        <div class="card stat"><div class="n blue">5.0%</div><p>were made up when search results were added.</p></div>
+        <div class="card stat"><div class="n">1 in 3</div><p>small-town answers found no business to name, even with search.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="example">
+      <p class="k">A real example</p>
+      <h2>Same question, two kinds of answer</h2>
+      <p class="sub">The question was "Suggest a good dentist near me in Narayangaon."</p>
+      <div class="grid2">
+        <div class="card ex bad"><div class="t">Without search: fabricated</div><q>Dr. Pathak's Dental Clinic, Dr. Rahul's Dental Care, Dr. Kulkarni's Dental Clinic</q><p>None of these clinics exist in Narayangaon or Junnar. The answer sounded confident and local.</p></div>
+        <div class="card ex ok"><div class="t">With search: real</div><q>Dr. Jitendra Lokhande (Lokhande Dental Clinic), near S.T. Stand, Khodad</q><p>A real clinic, found in the search results the AI was given.</p></div>
+      </div>
+      <p class="sub" style="margin-top:20px">The same invented names kept coming back across different questions:</p>
+      <ul class="names"><li>Hotel Durvankur</li><li>New Fashion Tailors</li><li>Dr. Gavhane</li><li>Shree Ganesh Tailors</li></ul>
+    </section>
+
+    <section class="block" id="who">
+      <p class="k">Who it helps</p>
+      <h2>Two groups should act on this</h2>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card who"><h3>Local business owners</h3><p>AI answers are right when they can find you online. Use the self-check to see how visible your business is.</p><a class="btn primary" href="/signup.html" data-in-href="/dashboard#check" data-in-text="Open the self-check">Sign up to try it</a></div>
+        <div class="card who"><h3>People building AI tools</h3><p>A bot without live search will invent businesses. Connect a maps or directory lookup, and let the tool say "I could not find one".</p><a class="btn ghost" href="/login.html" data-in-href="/dashboard#results" data-in-text="See the results">Log in to see the results</a></div>
+      </div>
+    </section>
+
+    <section class="block" id="method">
+      <p class="k">Method</p>
+      <h2>How we tested it</h2>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card"><ol class="steps">
+          <li><span>60 questions: 2 towns x 3 business types x 2 languages (English, Marathi) x 5 phrasings.</span></li>
+          <li><span>Each asked twice: with no search, and with the top 5 web results added to the prompt.</span></li>
+          <li><span>All 120 answers checked by hand against Google Maps, Justdial and local knowledge.</span></li>
+          <li><span>Each answer scored: fabricated 1.0, partly real 0.5, real 0.0, then averaged.</span></li>
+          <li><span>Index = fabricated rate without search minus the rate with search.</span></li>
+        </ol></div>
+        <div class="card"><b>Read it as a pilot study.</b><p style="color:var(--muted);margin:8px 0 0">One model and 120 answers, so the language and category differences are suggestive, not conclusive. Search was added by placing results in the prompt, not through the model's own tool. Results are a snapshot of October 2026.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="w">
+    <span>A student research project, 2026. The AI Knowledge Dependency Gap.</span>
+    <a href="/login.html" data-hide-in>Log in</a>
+  </div></footer>
+
+  <script>
+    // Copy an APA citation
+    document.getElementById('citeBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('citeBtn');
+      const citation = 'Pansare, S. (2026). The AI knowledge dependency gap: Measuring what AI really knows about small-town India [Unpublished M.Sc. (IMCA) research project, Dr. D. Y. Patil ACS College, Pimpri]. ' + location.origin;
+      try {
+        await navigator.clipboard.writeText(citation);
+        btn.textContent = 'Copied';
+      } catch {
+        window.prompt('Copy this citation:', citation);
+      }
+      setTimeout(() => { btn.textContent = 'Cite this'; }, 1600);
+    });
+
+    // If the visitor is logged in, show the Menu button instead of Log in / Sign up
+    fetch('/api/me').then(r => r.ok ? r.json() : null).then(user => {
+      if (!user) return;
+            document.querySelectorAll('[data-in-href]').forEach(a => {
+        a.href = a.dataset.inHref;
+        a.textContent = a.dataset.inText;
+      });
+      document.querySelectorAll('[data-hide-in]').forEach(el => { el.hidden = true; });
+      document.getElementById('authLinks').innerHTML =
+        '<div class="menu">' +
+          '<button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false">Menu &#9776;</button>' +
+          '<nav class="menu-list" id="menuList" hidden>' +
+            '<a href="/">Home</a>' +
+            '<a href="/profile">Profile</a>' +
+            '<a href="/dashboard">Dashboard</a>' +
+            '<a href="/dashboard#results">Results</a>' +
+            '<a href="/dashboard#check">Checklist</a>' +
+            '<a href="/about.html">About the study</a>' +
+            '<a href="/paper.html">Paper and report</a>' +
+            '<hr>' +
+            '<button class="danger" id="logout">Log out</button>' +
+          '</nav>' +
+        '</div>';
+      const s = document.createElement('script');
+      s.src = '/menu.js';
+      document.body.appendChild(s);
+    }).catch(() => {});
+  </script>
+</body>
+</html>

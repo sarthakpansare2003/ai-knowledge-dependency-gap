@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | The AI Knowledge Dependency Gap</title>
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/theme.js"></script>
+  <script defer src="/lang-mr.js"></script>
+  <script defer src="/i18n.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap site-bar">
+    <a class="brand" href="/"><img src="/images/logo.svg" alt="" width="32" height="32"><span>AI Dependency Gap</span></a>
+    <div class="menu">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="English / मराठी" data-no-i18n>मराठी</button>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light or dark"></button>
+      <button class="menu-btn" id="menuBtn" aria-haspopup="true" aria-expanded="false">Menu &#9776;</button>
+      <nav class="menu-list" id="menuList" hidden>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard#results">Results</a>
+        <a href="/dashboard#check">Checklist</a>
+        <a href="/profile">Profile</a>
+        <a href="/about.html">About the study</a>
+        <a href="/paper.html">Paper and report</a>
+        <hr>
+        <button class="danger" id="logout">Log out</button>
+      </nav>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <section class="card profile">
+      <h1>Your profile</h1>
+      <p class="sub">The account you are logged in with.</p>
+      <dl>
+        <dt>Name</dt><dd id="pName">-</dd>
+        <dt>Email</dt><dd id="pEmail">-</dd>
+      </dl>
+    </section>
+  </main>
+
+  <script src="/menu.js"></script>
+  <script>
+    fetch('/api/me').then(r => r.ok ? r.json() : Promise.reject()).then(u => {
+      document.getElementById('pName').textContent = u.name;
+      document.getElementById('pEmail').textContent = u.email;
+    }).catch(() => { window.location.href = '/login.html'; });
+  </script>
+</body>
+</html>

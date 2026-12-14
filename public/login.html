@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in | The AI Knowledge Dependency Gap</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+
+</head>
+<body class="split">
+  <section class="art" aria-hidden="true">
+    <div class="art-text">
+      <h2>AI doesn't know your local shop. It looks it up.</h2>
+      <p>Log in to see how AI tools find small businesses in Indian towns.</p>
+    </div>
+  </section>
+
+  <main class="card">
+    <a class="auth-brand" href="/"><img src="/images/logo.svg" alt="" width="36" height="36"><span>AI Dependency Gap</span></a>
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to your AI Knowledge Dependency Gap account.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com">
+        <div class="error" id="emailError"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="At least 8 characters">
+          <button type="button" id="togglePw" aria-label="Show password">Show</button>
+        </div>
+        <div class="error" id="passwordError"></div>
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox" id="remember"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button class="btn" type="submit" id="submitBtn">Log in</button>
+      <div class="msg" id="message" role="alert"></div>
+    </form>
+
+    <p class="foot">New here? <a href="signup.html">Create an account</a></p>
+  </main>
+
+  <script>
+  // If already logged in, go to the home page instead of showing this form
+  fetch('/api/me').then(r => { if (r.ok) window.location.replace('/'); }).catch(() => {});
+  const form = document.getElementById('loginForm');
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const message = document.getElementById('message');
+  const submitBtn = document.getElementById('submitBtn');
+  const togglePw = document.getElementById('togglePw');
+
+  togglePw.addEventListener('click', () => {
+    const hidden = password.type === 'password';
+    password.type = hidden ? 'text' : 'password';
+    togglePw.textContent = hidden ? 'Hide' : 'Show';
+    togglePw.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+  });
+
+  function validate() {
+    let ok = true;
+    emailError.textContent = '';
+    passwordError.textContent = '';
+    email.classList.remove('invalid');
+    password.classList.remove('invalid');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      emailError.textContent = 'Enter a valid email address.';
+      email.classList.add('invalid');
+      ok = false;
+    }
+    if (password.value.length < 8) {
+      passwordError.textContent = 'Password must be at least 8 characters.';
+      password.classList.add('invalid');
+      ok = false;
+    }
+    return ok;
+  }
+
+  function show(text, type) {
+    message.textContent = text;
+    message.className = 'msg show ' + type;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    message.className = 'msg';
+    if (!validate()) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Logging in...';
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.value.trim(), password: password.value })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        window.location.href = '/';
+        return;
+      }
+      show(data.error, 'bad');
+    } catch {
+      show('Could not reach the server. Is it running?', 'bad');
+    }
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Log in';
+  });
+</script>
+</body>
+</html>

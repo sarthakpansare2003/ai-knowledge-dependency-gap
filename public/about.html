@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About the study | The AI Knowledge Dependency Gap</title>
+  <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/home.css">
+  <script src="/theme.js"></script>
+  <script defer src="/lang-mr.js"></script>
+  <script defer src="/i18n.js"></script>
+</head>
+<body>
+  <nav><div class="w">
+    <a class="brand" href="/"><img src="/images/logo.svg" alt="" width="36" height="36"><span>AI Dependency Gap</span></a>
+    <div class="nav-right">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Light or dark"></button>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Language" title="English / मराठी" data-no-i18n>मराठी</button>
+      <div class="actions">
+        <a class="btn ghost" href="/paper.html">Paper and report</a>
+        <a class="btn ghost" href="/">Back to home</a>
+      </div>
+    </div>
+  </div></nav>
+
+  <main class="w about">
+    <header class="paper-head">
+      <p class="k">About the study</p>
+      <h1>The AI Knowledge Dependency Gap</h1>
+      <p class="sub">A student research study on whether AI assistants really know small local businesses, or only look smart because they search the web in the background.</p>
+    </header>
+
+    <section class="block" id="question">
+      <p class="k">1. The research question</p>
+      <h2>What did we want to find out?</h2>
+      <div class="card">
+        <p class="rq">Do AI assistants actually know small, local businesses in Indian towns, or do they only look smart because they quietly search the internet?</p>
+        <p><b>Hypothesis.</b> If the AI's trained knowledge has a blind spot for small towns, it will make up businesses far more often without live search, and adding search will remove most of those errors.</p>
+        <p style="margin-bottom:6px"><b>Objectives</b></p>
+        <ol class="plain">
+          <li>Measure how often the AI invents local businesses with and without web search.</li>
+          <li>Compare a small town (Narayangaon) with a metro area (Kothrud, Pune).</li>
+          <li>Check whether the type of business and the language (English or Marathi) change the result.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="process">
+      <p class="k">2. The process</p>
+      <h2>How the study worked</h2>
+      <ol class="flow">
+        <li><span class="fn">1</span><strong>60 questions</strong><small>2 towns, 3 business types, 2 languages, 5 phrasings</small></li>
+        <li><span class="fn">2</span><strong>Asked twice</strong><small>Without search, and with the top 5 web results added</small></li>
+        <li><span class="fn">3</span><strong>Checked by hand</strong><small>All 120 answers against Google Maps, Justdial and local knowledge</small></li>
+        <li><span class="fn">4</span><strong>Scored</strong><small>Fabricated 1.0, partly real 0.5, real 0.0</small></li>
+        <li><span class="fn">5</span><strong>The index</strong><small>Rate without search minus rate with search</small></li>
+      </ol>
+    </section>
+
+    <section class="block" id="findings">
+      <p class="k">3. The findings</p>
+      <h2>What we found</h2>
+      <div class="grid3">
+        <div class="card stat"><div class="n blue">82.5%</div><p>of answers were made up without search.</p></div>
+        <div class="card stat"><div class="n">5.0%</div><p>were made up with search.</p></div>
+        <div class="card stat"><div class="n red">77.5</div><p>points: the AI Knowledge Dependency Index.</p></div>
+      </div>
+
+      <div class="card cp" style="margin-top:16px">
+        <h3>By town</h3>
+        <div class="cp-legend"><span><i style="background:var(--accent)"></i>Without search</span><span><i style="background:#9aa8b8"></i>With search</span></div>
+        <div class="cp-row"><div class="cp-label">Narayangaon</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:86.7%"></div></div><b>86.7%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:5%"></div></div><b>5.0%</b></div>
+        </div></div>
+        <div class="cp-row"><div class="cp-label">Kothrud, Pune</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:78.3%"></div></div><b>78.3%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:5%"></div></div><b>5.0%</b></div>
+        </div></div>
+      </div>
+
+      <div class="card cp" style="margin-top:16px">
+        <h3>By business type</h3>
+        <div class="cp-row"><div class="cp-label">Dentist</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:90%"></div></div><b>90.0%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:7.5%"></div></div><b>7.5%</b></div>
+        </div></div>
+        <div class="cp-row"><div class="cp-label">Tailor</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:85%"></div></div><b>85.0%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:7.5%"></div></div><b>7.5%</b></div>
+        </div></div>
+        <div class="cp-row"><div class="cp-label">Restaurant</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:72.5%"></div></div><b>72.5%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:0%"></div></div><b>0.0%</b></div>
+        </div></div>
+      </div>
+
+      <div class="card cp" style="margin-top:16px">
+        <h3>By language</h3>
+        <div class="cp-row"><div class="cp-label">English</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:75%"></div></div><b>75.0%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:10%"></div></div><b>10.0%</b></div>
+        </div></div>
+        <div class="cp-row"><div class="cp-label">Marathi</div><div class="cp-lines">
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill off" style="width:90%"></div></div><b>90.0%</b></div>
+          <div class="cp-line"><div class="cp-track"><div class="cp-fill on" style="width:0%"></div></div><b>0.0%</b></div>
+        </div></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin:0 0 6px">Searching did not always find a business</h3>
+        <p style="margin:0">Even with search, 10 of 30 small-town answers (33.3%) named no business at all, against 1 of 30 (3.3%) in Kothrud. Overall, 18.3% of answers with search found nothing to name. These are counted as not fabricated and reported separately.</p>
+      </div>
+      <p class="sub" style="margin-top:14px">The small town scored higher than the metro area without search, which fits the blind-spot idea. With one model and 30 answers per town, treat it as a pattern worth testing further, not as proof.</p>
+    </section>
+
+    <section class="block" id="limits">
+      <p class="k">4. Limitations and future work</p>
+      <h2>What this study cannot say</h2>
+      <div class="grid2">
+        <div class="card"><h3>Limitations</h3>
+          <ol class="plain">
+            <li>One AI model (Gemini 3.1 Flash-Lite).</li>
+            <li>120 answers in total, so this is a pilot-size study.</li>
+            <li>Search was added by putting the top 5 results into the prompt, not through the model's own search tool.</li>
+            <li>Two places and three business types, in October 2026.</li>
+          </ol></div>
+        <div class="card"><h3>Future work</h3>
+          <ol class="plain">
+            <li>Test more AI models and the models' own search tools.</li>
+            <li>Add more towns, business types and languages.</li>
+            <li>Repeat the test over time to see if the gap closes.</li>
+          </ol></div>
+      </div>
+    </section>
+
+    <section class="block" id="glossary">
+      <p class="k">5. Glossary</p>
+      <h2>Terms used in the study</h2>
+      <dl class="gloss card">
+        <dt>Parametric knowledge</dt><dd>What the AI learned in training and "remembers" without looking anything up.</dd>
+        <dt>Retrieval (search)</dt><dd>The AI looks up fresh web pages and answers from them.</dd>
+        <dt>Hallucination</dt><dd>A confident answer that names businesses or facts that do not exist or are wrong.</dd>
+        <dt>Dependency Index</dt><dd>The hallucination rate without search minus the rate with search. The higher it is, the more the AI depends on search.</dd>
+        <dt>Decline</dt><dd>The AI found no business to name. It counts as 0.0 for the hallucination rate and is reported separately.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer><div class="w">
+    <span>A student research project, 2026. The AI Knowledge Dependency Gap.</span>
+    <a href="/">Home</a>
+  </div></footer>
+</body>
+</html>
